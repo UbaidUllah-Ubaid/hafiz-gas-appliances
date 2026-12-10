@@ -121,7 +121,7 @@ export class Navbar implements OnInit, OnDestroy {
     });
 
     this.showSearchResults = true;
-    this.isMenuOpen = false;
+    // this.isMenuOpen = false;
 
     this.cdr.detectChanges();
   }

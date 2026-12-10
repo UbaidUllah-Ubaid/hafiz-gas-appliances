@@ -752,3 +752,201 @@
   outline: 3px solid rgba(245, 130, 32, .25);
   outline-offset: 2px;
 }
+
+
+/* =========================================
+   QUANTITY + PURCHASE BUTTONS
+========================================= */
+
+.purchase-actions-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.quantity-section {
+  flex: 0 0 125px;
+  min-width: 0;
+}
+
+.quantity-label {
+  display: block;
+  margin-bottom: 8px;
+  color: #292929;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.quantity-control {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid #dedede;
+  border-radius: 7px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.quantity-btn {
+  width: 38px;
+  height: 50px;
+  flex-shrink: 0;
+  border: none;
+  background: #f5f5f5;
+  color: #222;
+  font-size: 22px;
+  cursor: pointer;
+  transition: background .2s ease;
+}
+
+.quantity-btn:hover:not(:disabled) {
+  background: #ffe8d4;
+  color: var(--brand-orange-dark);
+}
+
+.quantity-btn:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.quantity-value {
+  min-width: 25px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: #222;
+}
+
+/* ADD TO CART */
+
+.purchase-actions-row .add-cart-button {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  min-height: 52px;
+  margin-top: 0;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+
+/* WHATSAPP ORDER BUTTON */
+
+.whatsapp-order-button {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 12px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 2px solid #168c45;
+  border-radius: 7px;
+  background: #168c45;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .2s ease, transform .2s ease;
+}
+
+.whatsapp-order-button:hover:not(:disabled) {
+  background: #117238;
+  border-color: #117238;
+  transform: translateY(-2px);
+}
+
+.whatsapp-order-button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.whatsapp-icon {
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+}
+
+/* COLLAPSIBLE DESCRIPTION */
+
+.description-toggle {
+  width: 100%;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: none;
+  background: transparent;
+  color: var(--brand-black);
+  text-align: left;
+  font-size: 23px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.description-toggle-icon {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--brand-light);
+  color: var(--brand-orange-dark);
+  font-size: 25px;
+  font-weight: 400;
+}
+
+.description-content {
+  margin-top: 18px;
+}
+
+.description-content p {
+  margin: 0;
+  color: #555;
+  font-size: 15px;
+  line-height: 1.85;
+  white-space: pre-line;
+}
+
+/* MOBILE ADJUSTMENTS */
+
+@media (max-width: 600px) {
+  .purchase-actions-row {
+    gap: 10px;
+    align-items: flex-end;
+  }
+
+  .quantity-section {
+    flex: 0 0 115px;
+  }
+
+  .purchase-actions-row .add-cart-button {
+    flex: 1;
+    min-height: 50px;
+    font-size: 13px;
+    padding: 0 7px;
+  }
+
+  .quantity-control {
+    min-height: 50px;
+  }
+
+  .quantity-btn {
+    width: 34px;
+    height: 48px;
+  }
+
+  .whatsapp-order-button {
+    min-height: 50px;
+    font-size: 14px;
+  }
+
+  .description-toggle {
+    font-size: 21px;
+  }
+}

@@ -64,17 +64,16 @@
           }
         </div>
 
+        <!-- PRODUCT PRICE -->
         <div class="product-price">
-          Rs. {{ finalPrice | number:'1.0-0' }}
+          Rs. {{ totalPrice | number:'1.0-0' }}
         </div>
 
-        <p
-          class="base-price-note"
-          [class.hidden]="finalPrice === product.price"
-        >
-          Base price:
-          Rs. {{ product.price | number:'1.0-0' }}
-        </p>
+        @if (quantity > 1) {
+          <p class="base-price-note">
+            Rs. {{ finalPrice | number:'1.0-0' }} × {{ quantity }}
+          </p>
+        }
 
         <div
           class="stock-status"
@@ -83,94 +82,179 @@
           {{ hasStock ? 'In Stock' : 'Out of Stock' }}
         </div>
 
-       <!-- DYNAMIC PRODUCT OPTIONS -->
-@for (group of optionGroups; track group.name) {
+        <!-- DYNAMIC PRODUCT OPTIONS -->
+        @for (group of optionGroups; track group.name) {
 
-  <div class="option-group">
+          <div class="option-group">
 
-    <label>{{ group.name }}</label>
+            <label>{{ group.name }}</label>
 
-    <div class="option-choices">
+            <div class="option-choices">
 
-      @for (option of group.options; track option.id) {
+              @for (option of group.options; track option.id) {
 
-        <button
-          type="button"
-          class="option-choice"
-          [class.selected]="selectedOptions[group.name]?.id === option.id"
-          (click)="onOptionChange(group.name, option.id.toString())"
-        >
+                <button
+                  type="button"
+                  class="option-choice"
+                  [class.selected]="selectedOptions[group.name]?.id === option.id"
+                  (click)="onOptionChange(group.name, option.id.toString())"
+                >
 
-          <span class="option-choice-name">
-            {{ option.option_value }}
-          </span>
+                  <span class="option-choice-name">
+                    {{ option.option_value }}
+                  </span>
 
-          @if (option.extra_price > 0) {
-            <span class="option-choice-price">
-              + Rs. {{ option.extra_price | number:'1.0-0' }}
-            </span>
-          } @else {
-            <span class="option-choice-price">
-              Included
-            </span>
-          }
+                  @if (option.extra_price > 0) {
+                    <span class="option-choice-price">
+                      + Rs. {{ option.extra_price | number:'1.0-0' }}
+                    </span>
+                  } @else {
+                    <span class="option-choice-price">
+                      Included
+                    </span>
+                  }
 
-        </button>
+                </button>
 
-      }
+              }
 
+            </div>
+
+          </div>
+
+        }
+
+
+        <!-- QUANTITY AND ADD TO CART ROW -->
+<div class="purchase-actions-row">
+
+  <div class="quantity-section">
+    <label class="quantity-label">Quantity</label>
+
+    <div class="quantity-control">
+      <button
+        type="button"
+        class="quantity-btn"
+        (click)="decreaseQuantity()"
+        [disabled]="quantity <= 1"
+        aria-label="Decrease quantity"
+      >
+        −
+      </button>
+
+      <span class="quantity-value">{{ quantity }}</span>
+
+      <button
+        type="button"
+        class="quantity-btn"
+        (click)="increaseQuantity()"
+        [disabled]="!product || quantity >= product.stock"
+        aria-label="Increase quantity"
+      >
+        +
+      </button>
     </div>
-
   </div>
 
-}
+  <button
+    type="button"
+    class="add-cart-button"
+    [disabled]="!hasStock || addingToCart"
+    (click)="addToCart()"
+  >
+    @if (!addingToCart && hasStock) {
+      <svg
+        class="cart-icon"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="9" cy="21" r="1"/>
+        <circle cx="20" cy="21" r="1"/>
+        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+      </svg>
+    }
 
+    {{
+      addingToCart
+        ? 'Adding...'
+        : hasStock
+          ? 'Add to Cart'
+          : 'Out of Stock'
+    }}
+  </button>
+
+</div>
+
+
+        
+
+
+        
+
+        <!-- WHATSAPP ORDER -->
         <button
           type="button"
-          class="add-cart-button"
-          [disabled]="!hasStock || addingToCart"
-          (click)="addToCart()"
+          class="whatsapp-order-button"
+          [disabled]="!hasStock"
+          (click)="orderOnWhatsApp()"
         >
-          @if (!addingToCart && hasStock) {
-            <svg
-              class="cart-icon"
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="9" cy="21" r="1"/>
-              <circle cx="20" cy="21" r="1"/>
-              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
-            </svg>
-          }
 
-          {{
-            addingToCart
-              ? 'Adding...'
-              : hasStock
-                ? 'Add to Cart'
-                : 'Out of Stock'
-          }}
+          <svg
+            class="whatsapp-icon"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M20.52 3.48A11.82 11.82 0 0 0 12.08 0C5.5 0 .15 5.34.15 11.92c0 2.1.55 4.15 1.6 5.96L.05 24l6.27-1.64a11.9 11.9 0 0 0 5.76 1.47h.01c6.57 0 11.92-5.35 11.92-11.93a11.85 11.85 0 0 0-3.49-8.42ZM12.09 21.8h-.01a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.72.97.99-3.63-.23-.37a9.87 9.87 0 0 1-1.52-5.26c0-5.46 4.44-9.9 9.9-9.9a9.83 9.83 0 0 1 7 2.9 9.83 9.83 0 0 1 2.9 7c0 5.46-4.45 9.9-9.91 9.9Zm5.43-7.41c-.3-.15-1.77-.87-2.05-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.14-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.2 5.09 4.49.71.31 1.27.49 1.7.63.72.23 1.37.2 1.89.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z"/>
+          </svg>
+
+          Order on WhatsApp
+
         </button>
 
         @if (cartMessage) {
-          <p class="cart-message">{{ cartMessage }}</p>
+          <p class="cart-message">
+            {{ cartMessage }}
+          </p>
         }
 
       </div>
 
     </section>
 
+    <!-- COLLAPSIBLE PRODUCT DESCRIPTION -->
     <section class="description-section">
-      <h2>Product Description</h2>
-      <p>{{ product.description }}</p>
+
+      <button
+        type="button"
+        class="description-toggle"
+        (click)="toggleDescription()"
+        [attr.aria-expanded]="descriptionExpanded"
+      >
+
+        <span>Product Description</span>
+
+        <span class="description-toggle-icon">
+          {{ descriptionExpanded ? '−' : '+' }}
+        </span>
+
+      </button>
+
+      @if (descriptionExpanded) {
+        <div class="description-content">
+          <p>{{ product.description || 'No description available.' }}</p>
+        </div>
+      }
+
     </section>
 
+    <!-- CUSTOMER REVIEWS -->
     <section
       class="reviews-section"
       id="customer-reviews"
@@ -312,6 +396,7 @@
 
     </section>
 
+    <!-- RELATED PRODUCTS -->
     @if (relatedProducts.length > 0) {
       <section class="related-section">
 

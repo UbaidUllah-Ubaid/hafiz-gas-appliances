@@ -222,7 +222,7 @@ Delivery charges: To be confirmed
 
 Please confirm product availability and delivery charges.`;
 
-        const whatsappNumber = '923164431138';
+        const whatsappNumber = '923164552438';
 const whatsappUrl =
   `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
 

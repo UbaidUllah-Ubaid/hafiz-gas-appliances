@@ -83,6 +83,24 @@ export class Home implements OnInit, OnDestroy {
   readonly ratingStars = [1, 2, 3, 4, 5];
 
 
+  // WHOLESALE WHATSAPP
+  readonly wholesaleWhatsAppNumber = '923164552438';
+
+  get wholesaleWhatsAppLink(): string {
+    const message = [
+      'Hello Hafiz Gas Appliances Team,',
+      '',
+      'I am interested in purchasing your products in wholesale quantities.',
+      '',
+      'Please share your wholesale price list, minimum order quantity (MOQ), available products, and bulk order details.',
+      '',
+      'Thank you!'
+    ].join('\n');
+
+    return `https://wa.me/${this.wholesaleWhatsAppNumber}?text=${encodeURIComponent(message)}`;
+  }
+
+
   roundRating(rating: number): number {
   return Math.round(rating);
 }

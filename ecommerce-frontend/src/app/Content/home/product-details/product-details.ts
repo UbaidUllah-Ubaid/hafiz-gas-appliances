@@ -86,6 +86,10 @@ export class ProductDetails implements OnInit {
   addingToCart = false;
   cartMessage = '';
 
+  // QUANTITY AND DESCRIPTION
+  quantity = 1;
+  descriptionExpanded = false;
+
   reviews: Review[] = [];
   averageRating = 0;
   reviewCount = 0;
@@ -114,8 +118,36 @@ export class ProductDetails implements OnInit {
     return Number(this.product.price || 0) + extras;
   }
 
+  // PRICE INCLUDING QUANTITY
+  get totalPrice(): number {
+    return this.finalPrice * this.quantity;
+  }
+
   get hasStock(): boolean {
     return Number(this.product?.stock || 0) > 0;
+  }
+
+  // INCREASE QUANTITY
+  increaseQuantity(): void {
+    if (!this.product) return;
+
+    const stock = Number(this.product.stock || 0);
+
+    if (this.quantity < stock) {
+      this.quantity++;
+    }
+  }
+
+  // DECREASE QUANTITY
+  decreaseQuantity(): void {
+    if (this.quantity > 1) {
+      this.quantity--;
+    }
+  }
+
+  // DESCRIPTION TOGGLE
+  toggleDescription(): void {
+    this.descriptionExpanded = !this.descriptionExpanded;
   }
 
   ngOnInit(): void {
@@ -133,70 +165,73 @@ export class ProductDetails implements OnInit {
   }
 
   private loadProduct(id: string): void {
-  this.loading = true;
-  this.pageError = '';
-  this.product = null;
+    this.loading = true;
+    this.pageError = '';
+    this.product = null;
 
-  this.http.get<any>(
-    `${this.apiUrl}/${encodeURIComponent(id)}`
-  ).subscribe({
-    next: response => {
-      console.log('PRODUCT API RESPONSE:', response);
+    this.http.get<any>(
+      `${this.apiUrl}/${encodeURIComponent(id)}`
+    ).subscribe({
+      next: response => {
+        console.log('PRODUCT API RESPONSE:', response);
 
-      try {
-        const data =
-          response?.data?.product ??
-          response?.data ??
-          response?.product ??
-          response;
+        try {
+          const data =
+            response?.data?.product ??
+            response?.data ??
+            response?.product ??
+            response;
 
-        if (!data || data.id == null) {
+          if (!data || data.id == null) {
+            this.product = null;
+            this.pageError = 'Product not found.';
+            console.error('Invalid product response:', response);
+            this.loading = false;
+            this.cdr.markForCheck();
+            return;
+          }
+
+          this.product = data as Product;
+
+          this.quantity = 1;
+          this.descriptionExpanded = false;
+
+          this.images = this.parseImages(
+            data.images,
+            data.image_url
+          );
+
+          this.selectedImage = this.images[0] || '';
+
+          this.buildOptionGroups(
+            Array.isArray(data.options) ? data.options : []
+          );
+
+          this.loadReviews(String(data.id));
+          this.loadRelatedProducts(String(data.id));
+
+        } catch (error) {
+          console.error('PRODUCT PROCESSING ERROR:', error);
           this.product = null;
-          this.pageError = 'Product not found.';
-          console.error('Invalid product response:', response);
+          this.pageError =
+            'Product data processing failed. Check browser console.';
+        } finally {
           this.loading = false;
           this.cdr.markForCheck();
-          return;
         }
+      },
 
-        this.product = data as Product;
+      error: error => {
+        console.error('PRODUCT API ERROR:', error);
 
-        this.images = this.parseImages(
-          data.images,
-          data.image_url
-        );
-
-        this.selectedImage = this.images[0] || '';
-
-        this.buildOptionGroups(
-          Array.isArray(data.options) ? data.options : []
-        );
-
-        this.loadReviews(String(data.id));
-        this.loadRelatedProducts(String(data.id));
-
-      } catch (error) {
-        console.error('PRODUCT PROCESSING ERROR:', error);
-        this.product = null;
         this.pageError =
-          'Product data processing failed. Check browser console.';
-      } finally {
+          `Product request failed. HTTP Status: ${error?.status || 'Unknown'}`;
+
         this.loading = false;
         this.cdr.markForCheck();
       }
-    },
-
-    error: error => {
-      console.error('PRODUCT API ERROR:', error);
-
-      this.pageError =
-        `Product request failed. HTTP Status: ${error?.status || 'Unknown'}`;
-
-      this.loading = false;
-      this.cdr.markForCheck();
-    }
-  });
-}
+    });
+  }
 
   private parseImages(
     rawImages: unknown,
@@ -307,6 +342,7 @@ export class ProductDetails implements OnInit {
     this.selectedImage = image;
   }
 
+  // ADD PRODUCT TO CART WITH SELECTED QUANTITY
   addToCart(): void {
     if (
       !this.product ||
@@ -332,7 +368,7 @@ export class ProductDetails implements OnInit {
       image: this.selectedImage ||
         this.imageUrl(this.product.image_url || ''),
       price: this.finalPrice,
-      quantity: 1,
+      quantity: this.quantity,
       color: selected['color'],
       size: selected['size'],
       gasType: selected['gas type']
@@ -344,6 +380,41 @@ export class ProductDetails implements OnInit {
 
     this.cartMessage = 'Product added to cart.';
     this.addingToCart = false;
+  }
+
+  // WHATSAPP ORDER
+  // Business WhatsApp number will be configured here.
+  orderOnWhatsApp(): void {
+    if (!this.product || !this.hasStock) return;
+
+    const selectedDetails = Object.entries(this.selectedOptions)
+      .map(([group, option]) =>
+        `${group}: ${option.option_value}`
+      )
+      .join('\n');
+
+    const message = [
+      'Assalam-o-Alaikum!',
+      '',
+      'I want to order this product:',
+      `Product: ${this.product.title}`,
+      `Product ID: ${this.product.id}`,
+      `Quantity: ${this.quantity}`,
+      selectedDetails ? `Selected Options:\n${selectedDetails}` : '',
+      `Unit Price: Rs. ${this.finalPrice.toLocaleString('en-PK')}`,
+      `Total Price: Rs. ${this.totalPrice.toLocaleString('en-PK')}`,
+      '',
+      'Please share further order details.'
+    ].filter(Boolean).join('\n');
+
+    const businessNumber = '+923164552438'; // Replace with your business WhatsApp number
+
+    
+
+    const whatsappUrl =
+      `https://wa.me/${businessNumber}?text=${encodeURIComponent(message)}`;
+
+    window.open(whatsappUrl, '_blank');
   }
 
   private loadRelatedProducts(
